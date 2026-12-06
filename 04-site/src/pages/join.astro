@@ -4,7 +4,9 @@
 // Noindex (see site.ts pending).
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { discord, telegram } from '../config/site';
-const chromeIntent = `intent://discord.gg/${discord.code}#Intent;scheme=https;package=com.android.chrome;end`;
+const chromeIntent = `intent://discord.gg/${discord.code}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(discord.href)};end`;
+// iPhone: asks Instagram to reopen this page in Safari. Newer Android Instagram ignores intent links, so the manual code below is the sure path.
+const iosExternal = `instagram://extbrowser/?url=${encodeURIComponent(discord.href)}`;
 ---
 <BaseLayout
   title="Join No Tilt Room"
@@ -19,18 +21,30 @@ const chromeIntent = `intent://discord.gg/${discord.code}#Intent;scheme=https;pa
 
     <div class="inapp" id="inapp" hidden>
       <p><strong>You are inside Instagram.</strong> Discord does not open properly here.</p>
-      <p class="ios-only" hidden>Tap the three dots at the top right, then choose Open in browser.</p>
+      <p class="ios-only" hidden>Tap the button below. If nothing happens, tap the three dots at the top right, then Open in browser.</p>
+      <p class="android-only" hidden>Tap the button below. If nothing happens, tap the three dots at the top right, then Open in Chrome.</p>
     </div>
 
     <div class="actions">
       <a class="btn" id="discord-btn" href={discord.href} rel="noopener" target="_blank">Open Discord</a>
       <a class="btn android-only" href={chromeIntent} hidden>Open Discord in Chrome</a>
+      <a class="btn ios-only" href={iosExternal} hidden>Open Discord in Safari</a>
       <a class="btn ghost" href={telegram.href} rel="noopener" target="_blank">Join on Telegram</a>
     </div>
 
-    <h2 class="h">Discord not working?</h2>
-    <p>First, download the Discord app and make an account. Then come back and tap Open Discord.</p>
-    <p>Still says expired? Join Telegram instead. I post the same plan there.</p>
+    <h2 class="h">Says invalid or expired?</h2>
+    <p>The link works. Join from inside the Discord app instead, it takes ten seconds.</p>
+    <ol class="steps">
+      <li>Open the Discord app and log in.</li>
+      <li>Tap the + on the left, then Join a server.</li>
+      <li>Paste this code and tap Join.</li>
+    </ol>
+    <div class="code">
+      <span id="code">{discord.code}</span>
+      <button class="btn ghost" id="copy" type="button">Copy code</button>
+    </div>
+    <p>Still stuck? Update the Discord app, and if you are in 100 servers, leave one. Free accounts cannot join more.</p>
+    <p>Or skip all this and join Telegram. I post the same plan there.</p>
   </div>
 </BaseLayout>
 
@@ -40,13 +54,17 @@ const chromeIntent = `intent://discord.gg/${discord.code}#Intent;scheme=https;pa
   const android = /Android/i.test(ua);
   if (inApp) {
     document.getElementById('inapp')?.removeAttribute('hidden');
-    if (android) {
-      document.querySelector('.android-only')?.removeAttribute('hidden');
-      document.getElementById('discord-btn')?.setAttribute('hidden', '');
-    } else {
-      document.querySelector('.ios-only')?.removeAttribute('hidden');
-    }
+    document.getElementById('discord-btn')?.setAttribute('hidden', '');
+    document.querySelectorAll(android ? '.android-only' : '.ios-only').forEach((el) => el.removeAttribute('hidden'));
   }
+  const copy = document.getElementById('copy');
+  copy?.addEventListener('click', async () => {
+    const code = document.getElementById('code')?.textContent || '';
+    try { await navigator.clipboard.writeText(code); copy.textContent = 'Copied'; }
+    catch { copy.textContent = 'Press and hold the code to copy'; }
+    const live = document.getElementById('live');
+    if (live) live.textContent = 'Code copied';
+  });
 </script>
 
 <style>
@@ -58,5 +76,9 @@ const chromeIntent = `intent://discord.gg/${discord.code}#Intent;scheme=https;pa
   .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
   .actions .btn { min-height: 44px; }
   .ghost { background: transparent; border: 1px solid var(--line-strong); color: var(--text-heading) !important; }
+  .steps { font-size: var(--read-body); line-height: 1.7; color: var(--text-body); padding-left: 22px; margin: 0 0 16px; }
+  .code { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius-card); padding: 14px 18px; margin: 0 0 20px; }
+  .code span { font-family: var(--font-number); font-size: 24px; color: var(--text-number); letter-spacing: 0.04em; user-select: all; }
+  .code .btn { min-height: 44px; }
   [hidden] { display: none !important; }
 </style>
