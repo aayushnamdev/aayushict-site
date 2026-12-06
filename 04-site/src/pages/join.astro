@@ -1,0 +1,62 @@
+---
+// Bio and story link for the community. Instagram flags discord.gg links and its in-app browser
+// breaks Discord invites, so people land here first. Android in Instagram gets a button that opens Chrome.
+// Noindex (see site.ts pending).
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { discord, telegram } from '../config/site';
+const chromeIntent = `intent://discord.gg/${discord.code}#Intent;scheme=https;package=com.android.chrome;end`;
+---
+<BaseLayout
+  title="Join No Tilt Room"
+  description="Join No Tilt Room on Discord or Telegram. Same plan, both places."
+  showFooterSignup={false}
+  narrow
+>
+  <div class="article col">
+    <p class="label">Community</p>
+    <h1 class="title">Join No Tilt Room.</h1>
+    <p class="sub">Same gold plan in both places. Pick one.</p>
+
+    <div class="inapp" id="inapp" hidden>
+      <p><strong>You are inside Instagram.</strong> Discord does not open properly here.</p>
+      <p class="ios-only" hidden>Tap the three dots at the top right, then choose Open in browser.</p>
+    </div>
+
+    <div class="actions">
+      <a class="btn" id="discord-btn" href={discord.href} rel="noopener" target="_blank">Open Discord</a>
+      <a class="btn android-only" href={chromeIntent} hidden>Open Discord in Chrome</a>
+      <a class="btn ghost" href={telegram.href} rel="noopener" target="_blank">Join on Telegram</a>
+    </div>
+
+    <h2 class="h">Discord not working?</h2>
+    <p>First, download the Discord app and make an account. Then come back and tap Open Discord.</p>
+    <p>Still says expired? Join Telegram instead. I post the same plan there.</p>
+  </div>
+</BaseLayout>
+
+<script>
+  const ua = navigator.userAgent || '';
+  const inApp = /Instagram|FBAN|FBAV/i.test(ua);
+  const android = /Android/i.test(ua);
+  if (inApp) {
+    document.getElementById('inapp')?.removeAttribute('hidden');
+    if (android) {
+      document.querySelector('.android-only')?.removeAttribute('hidden');
+      document.getElementById('discord-btn')?.setAttribute('hidden', '');
+    } else {
+      document.querySelector('.ios-only')?.removeAttribute('hidden');
+    }
+  }
+</script>
+
+<style>
+  .label { font-family: var(--font-number); font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--rose-text); margin: 0 0 8px; }
+  p { font-size: var(--read-body); line-height: 1.7; color: var(--text-body); margin: 0 0 14px; }
+  .sub { margin-top: 14px; }
+  .h { font-family: var(--font-heading); color: var(--text-heading); font-size: 22px; margin: 40px 0 12px; }
+  .inapp { background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius-card); padding: 16px 18px 4px; margin-top: 24px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+  .actions .btn { min-height: 44px; }
+  .ghost { background: transparent; border: 1px solid var(--line-strong); color: var(--text-heading) !important; }
+  [hidden] { display: none !important; }
+</style>

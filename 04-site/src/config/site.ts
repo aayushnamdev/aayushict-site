@@ -19,6 +19,10 @@ export const social = [
 // Telegram channel. Also in `social` above (rail, footer, about). Used by name on /confirmed and in the style test email.
 export const telegram = { label: 'Telegram', name: 'No Tilt Room', href: 'https://t.me/notiltroom' };
 
+// Discord invite. The one place to change it. /join (and /discord) send people here.
+// Invite must point to a channel @everyone can see, or Discord shows "expired".
+export const discord = { name: 'No Tilt Room', code: 'dDQVzwrU55', href: 'https://discord.gg/dDQVzwrU55' };
+
 export const site = {
   name: 'aayushict',
   url: 'https://aayushict.space',
@@ -39,7 +43,7 @@ export const site = {
   ],
   // Paths of pages that exist but are not ready. They get noindex and stay out of the sitemap.
   // Add a path while building a new page, remove it when the page is real. /confirmed stays here on purpose.
-  pending: ['/confirmed'] as string[], // /confirmed is real but noindex: it is only for people who just confirmed
+  pending: ['/confirmed', '/join'] as string[], // /confirmed is real but noindex: it is only for people who just confirmed
   legal: [
     { label: 'Disclosure', href: '/disclosure' },
     { label: 'Disclaimer', href: '/disclaimer' },
