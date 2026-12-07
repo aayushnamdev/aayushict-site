@@ -20,8 +20,8 @@ export const social = [
 export const telegram = { label: 'Telegram', name: 'No Tilt Room', href: 'https://t.me/notiltroom' };
 
 // Discord invite. The one place to change it. /join (and /discord) send people here.
-// Invite must point to a channel @everyone can see, or Discord shows "expired".
-export const discord = { name: 'No Tilt Room', code: 'dDQVzwrU55', href: 'https://discord.gg/dDQVzwrU55' };
+// Made from #welcome (never archive it). Invite must point to a channel @everyone can see, or Discord shows "expired".
+export const discord = { name: 'No Tilt Room', code: 'XeT8RC3psV', href: 'https://discord.com/invite/XeT8RC3psV' };
 
 export const site = {
   name: 'aayushict',
